@@ -1,0 +1,3 @@
+xy_goal_tolerance: 0.08
+修改惯性矩阵
+omni_pid_pursuit_controller增加初始化(about410)

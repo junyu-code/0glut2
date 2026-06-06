@@ -1,0 +1,116 @@
+tf tree:
+    map->odom->base_footprint->base_link->livox_frame           #雷达
+                                        ->gimbal_yaw            #云台
+                                        ->additional_block      #何意味方块
+                                        ->wheel * 4             #轮子
+
+    from transhform_map_to_odom.sh:                    map->odom 
+    from fast_lio::laserMapping.cpp:                   odom->base_footprint
+    from joint_states_publisher(robot_state_publisher):base_footprint->base_link->livox_frame
+                                                                      ->gimbal_yaw
+                                                                      ->additional_block
+                                                                      ->wheel * 4  
+
+sim_nav:
+1.ros2 launch pb_rm_simulation rm_simulation.launch.py
+    define:
+    1.RMUC & RMUL的地图路径 以及 实体的生成坐标
+    2.获取pb_simulation，gazebo_ros，xacro路径，声明相关参数与关节状态发布，rviz2与gazebo启动，返回动作组
+    3.获取动作组，将地图，实体与生成坐标注入，返回动作组
+    main:
+    添加launch的各种动作，使得可以调用
+    [在simulation_waking_robot.xacro连接imu和lidar的仿真功能,同时定义了数据发布话题]
+
+2.ros2 launch imu_complementary_filter complementary_filter.launch.py
+    main:
+    /imu/data_raw经过滤波得到更精确的/livox/imu_192_168_1_142
+    [目前认为这个也没什么用，应该是跑实车用的?]
+
+3.ros2 launch fast_lio mapping_mid360.launch.py
+    define:
+    调用mid360的参数载入fast_lio,定义了imu与lidar的相关参数，这里的定义只是算法上的约束，不是实既数据
+    main:
+    启动lio_node和rviz
+    [在laserMapping中发布/cloud_registered,Odometry,tf:odom->base_link]
+
+4.ros2 launch linefit_ground_segmentation_ros segmentation.launch.py
+    main：
+    这是3D点云的地面分割启动文件，它处理接受的点云数据，分割成地面与障碍物两部分
+    目前为/segmentation/ground与/segmentation/obstacle，它的输入话题目前为/cloud_registered,
+    均在segmentation_params.yaml中配置
+    [/segmentation/obstacle可以启用以自主避障，但/segmentation/ground目前无用]
+
+5.ros2 launch pointcloud_to_laserscan pointcloud_to_laserscan_launch.py
+    main:
+    将3D点云转化为LaserScan，目前认为之用于可视化，换言之，对于导航一点用没有
+
+6../transhform_map_to_odom.sh
+    main:
+    这是一个静态变换，实际上就是不进行任何操作，无法进行重定位(???)
+
+7.ros2 launch rm_nav_bringup bringup_launch.py这里启动
+    define:
+    启动下方launch
+
+    localization_launch.py
+        (no AMCL?)
+        nav2_map_server    #发布数据至/map上(数据来自bringup_launch设置的默认值)
+        lifecycle_manager
+
+    navigation_launch.py
+        waypoint_follower   [point]
+        bt_navigator        [BRAIN]       #or modify 
+        !controller_server  [path,tf,odom->cmd_vel_nav]
+        smoother_server     [path->path]
+        !behavior_server    [special_situations]
+        velocity_smoother   [cmd_vel_nav->cmd_vel]
+        lifecycle_manager
+
+    #waypoint_follower作为最上层管理器，调用bt_navigator进行路径规划与航点编排，持续检测当前航点是否完成，自动切换
+    (可以于nav2_params中配置具体的参数)
+
+    rviz.launch
+
+sim_nav_summary:
+世界加载，模型生成，map_server发布预设地图到/map，
+tf:map->odom发布为单位变换，因为没有启用amcl
+启动关节状态发布，模拟lidar和imu发布数据至/lidar和/imu
+fast_lio启动,接收模拟雷达数据，提供Odometry，tf：odom->base_link，/clound_registered
+至此tf树已经完整，地图发布完毕，里程计也有数据
+地面分割算法会订阅/cloud_registered，分割为地面(/segmentation/ground)与障碍物(/segmentation/obstacle)
+实际上这两个都是3D点云，/segmentation/obstacle可以设置进行局部避障，但/segmentation/ground目前无用
+同时，pointcloud_to_laserscan有些意义不明，实际上它的数据没被启用(？？？)
+nav2启动后，当你想要导航到一个点，nav2会启动waypoint_follower
+它调用bt_navigator，通过它中转各个服务，最终输出到/cmd_vel
+
+
+tf tree:
+    map->odom->base_footprint->base_link->livox_frame           #雷达
+                                        ->gimbal_yaw            #云台
+                                        ->additional_block      #何意味方块
+                                        ->wheel * 4             #轮子
+
+    from slam_toolbox:                                 map->odom 
+    from fast_lio::laserMapping.cpp:                   odom->base_footprint
+    from joint_states_publisher(robot_state_publisher):base_footprint->base_link->livox_frame
+                                                                      ->gimbal_yaw
+                                                                      ->additional_block
+                                                                      ->wheel * 4  
+
+sim_mapping:
+	ros2 launch pb_rm_simulation rm_simulation.launch.py
+
+	ros2 launch imu_complementary_filter complementary_filter.launch.py
+
+    ros2 launch fast_lio mapping_mid360.launch.py
+
+	ros2 launch linefit_ground_segmentation_ros segmentation.launch.py
+
+    ros2 launch pointcloud_to_laserscan pointcloud_to_laserscan_launch.py
+    #将3D点云转化为LaserScan(/scan)，在这个模式下供给slam_toolbox进行建图
+
+	ros2 launch rm_nav_bringup online_async_launch.py
+    #启动了slam_toolbox，订阅Odometry,发布地图至/map话题，tf:map->odom发布地图变换
+
+	ros2 launch rm_nav_bringup bringup_no_amcl_launch.py
+

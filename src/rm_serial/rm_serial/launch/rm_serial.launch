@@ -1,0 +1,3 @@
+<launch>
+    <node pkg="rm_serial" type="serial" name="serial" respawn="true" output="log" /> 
+</launch>

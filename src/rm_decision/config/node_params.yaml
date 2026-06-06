@@ -1,0 +1,19 @@
+tree_exec:
+  ros__parameters:
+    tree_xml_file: "/home/zc/RM/hx_Sentry_2025/src/rm_decision/behavior_tree/Pose.xml"    # 必填：行为树 XML 路径
+    tick_period_milliseconds: 100               # 行为树执行周期
+    groot_port: 5556                            # Groot2 监控端口
+    tree_node_model_export_path: ""             # 导出节点模型路径（可选）
+    tracking_timeout_s: 1.0                     # 目标追踪超时
+    game_state_topic_name: "game_state"
+    target_topic_name: "/tracker/target"
+    send_goal_timeout_ms: 2000                  # 导航目标发送超时
+    attack_distance: 3.0
+    vehicle_dim: 1.0
+    global_frame: "map"
+    base_frame: "base_link"
+    use_costmap: true
+    occ_threshold: 50
+    cut_radius: 0.3
+    stop_spin_slope_degree_thre: 14.0
+    # ... 其他 Attack、AntiAutoAim 等参数
