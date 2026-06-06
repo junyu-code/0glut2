@@ -1,6 +1,6 @@
 tree_exec:
   ros__parameters:
-    tree_xml_file: "/home/zc/RM/hx_Sentry_2025/src/rm_decision/behavior_tree/Pose.xml"    # 必填：行为树 XML 路径
+    tree_xml_file: "src/rm_decision/behavior_tree/Pose.xml"    # 必填：行为树 XML 路径
     tick_period_milliseconds: 100               # 行为树执行周期
     groot_port: 5556                            # Groot2 监控端口
     tree_node_model_export_path: ""             # 导出节点模型路径（可选）

@@ -47,7 +47,7 @@ cmds=(
 		use_sim_time:=true
 	"
 
-	#"bash -c 'sleep 15 && ros2 launch rm_decision run.launch.py'"
+	"bash -c 'sleep 15 && ros2 launch rm_decision run.launch.py'"
 )
 
 for cmd in "${cmds[@]}"
