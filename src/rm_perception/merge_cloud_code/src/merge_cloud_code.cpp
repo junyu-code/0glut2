@@ -18,8 +18,8 @@ public:
   MergeCloudNode() : Node("merge_cloud_node")
   {
     // 订阅两个Livox点云话题（请修改为实际话题名）
-    cloud1_sub_.subscribe(this, "/livox/lidar_192_168_1_125");
-    cloud2_sub_.subscribe(this, "/livox/lidar_192_168_1_142");
+    cloud1_sub_.subscribe(this, "/livox/lidar_192_168_1_3");
+    cloud2_sub_.subscribe(this, "/livox/lidar_192_168_1_3");
 
     // 使用ApproximateTime同步器
     sync_ = std::make_shared<message_filters::Synchronizer<SyncPolicy>>(
