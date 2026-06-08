@@ -1,0 +1,101 @@
+real_mapping:
+    1.ros2 launch livox_ros_driver2  msg_MID360_launch.py
+        path:src/rm_driver/src/launch/msg_MID360_launch.py
+        该节点负责与LivoxMID360激光雷达硬件通信并发布点云数据
+
+        其中mixed_double_MID360_config.json里标定了相对外参(单位:毫米)
+        目前认为它是相对于云台中心为基准
+
+        坐标系为：livox_frame
+
+        发布到(lddc.cpp):/livox/lidar_192_168_1_125
+                        /livox/lidar_192_168_1_142
+                        /livox/imu_192_168_1_125
+                        /livox/imu_192_168_1_142
+
+        xfer_format 	枚举名	            发布的行为	            话题数量（multi_topic=1）
+        0	            kPointCloud2Msg	   只发布 PointCloud2	  2个点云 + 2个IMU = 4个
+        1	            kLivoxCustomMsg	   只发布 CustomMsg	      2个点云 + 2个IMU = 4个
+        4	            kAllMsg	           同时发布两种格式	        4个点云 + 2个IMU = 6个
+
+        目前是发布CustomMsg
+
+    2.ros2 launch imu_complementary_filter complementary_filter.launch.py \ use_sim_time:=false
+        该节点'/imu/data_raw'remapping to '/livox/imu_192_168_1_142',
+        过滤发布到'/imu/data'
+
+    3.ros2 launch point_lio point_lio.launch.py	\ use_sim_time:=false
+        订阅merged_custom和/imu/data发布 /Odometry.
+                                    /cloud_resgistered.(current)
+                                    tf:odom->base_footprint
+                                    以及/Laser_map增量点云图
+
+    4.ros2 launch linefit_ground_segmentation_ros segmentation.launch.py \ use_sim_time:=false
+
+    5.ros2 launch merge_cloud merge_cloud_code.launch.py \ use_sim_time:=false
+        订阅/livox/lidar_192_168_1_125和/livox/lidar_192_168_1_142
+        发布/merged_custom和/merged_pointcloud(何意味)
+
+    6.ros2 launch pointcloud_to_laserscan pointcloud_to_laserscan_launch.py \ use_sim_time:=false
+
+    7.ros2 launch rm_nav_bringup online_async_launch.py \ use_sim_time:=false
+
+    8../transhform_map_to_odom.sh
+
+    9.ros2 launch rm_nav_bringup bringup_no_amcl_launch.py \ use_sim_time:=false
+
+    10.ros2 launch rm_serial_driver serial_driver.launch.py \ use_sim_time:=false
+
+real_nav:
+	ros2 launch livox_ros_driver2  msg_MID360_launch.py
+
+	ros2 launch pb_rm_simulation rm_real.launch.py \ use_sim_time:=false
+
+    ros2 launch imu_complementary_filter complementary_filter.launch.py\use_sim_time:=false
+    接受雷达原始信息发布/imu/data
+
+	ros2 launch point_lio point_lio.launch.py\use_sim_time:=false
+    依赖merged_custom和/imu/data发布/Odometry,/cloud_resgistered,tf:odom->base_footprint
+	
+    ros2 launch icp_registration  icp.launch.py \use_sim_time:=false
+    由先验点云与当前点云匹配输出最优的map->odom，完善tf树
+	    
+    ros2 launch cloud_process  cloud_process.launch.py \ use_sim_time:=false
+    由/cloud_resgistered处理得到/processed_cloud
+
+	ros2 launch terrain_analysis terrain_analysis.launch \use_sim_time:=false
+    由Odometry和/processed_cloud得到/terrain_map，可作为nav2的观测源，在config里进行配置
+
+	ros2 launch merge_cloud merge_cloud_code.launch.py \use_sim_time:=false
+    订阅mid360雷达信息发布merged_custom信息
+
+	ros2 launch poin1cloud_to_laserscan pointcloud_to_laserscan_launch.py \use_sim_time:=false
+    3D点云压缩为2D点云，输出的/segmentation/obstacle可以配置为观测源进行避障
+
+    ros2 launch rm_nav_bringup bringup_launch.py \use_sim_time:=false
+    主要是启动nav2和加载先验地图
+
+    ros2 launch rm_serial_driver serial_driver.launch.py \ use_sim_time:=false 
+
+sumamry:
+    mid360(livox_ros_driver2)发布/livox/lidar_192_168_1_125,/livox/lidar_192_168_1_142
+                                /livox/imu_192_168_1_125,/livox/imu_192_168_1_142
+
+    其中/livox/lidar_192_168_1_125,/livox/lidar_192_168_1_142发布到merge_cloud处理后得到融合点云/merged_custom
+
+    imu_complementary_filter过滤/livox/imu_192_168_1_142发布/imu/data
+
+    point_lio订阅/merged_custom和/imu/data发布/cloud_resgistered,tf,Odometry
+
+    cloud_process由/cloud_resgistered处理得到/processed_cloud
+
+    terrain_analysis订阅/processed_cloud发布/terrain_map,供nav2使用
+
+    icp会先验地图与/cloud_registered(point_lio发布)匹配发布map->odom修正误差
+
+
+
+
+
+
+    
