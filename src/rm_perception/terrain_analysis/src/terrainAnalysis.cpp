@@ -50,7 +50,10 @@ int minDyObsPointNum = 1;
 bool noDataObstacle = false;
 int noDataBlockSkipNum = 0;
 int minBlockPointNum = 10;
+
+//??????????????
 double vehicleHeight = 1.5;
+
 int voxelPointUpdateThre = 100;
 double voxelTimeUpdateThre = 2.0;
 double minRelZ = -1.5;
