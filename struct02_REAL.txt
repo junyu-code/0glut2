@@ -92,10 +92,3 @@ sumamry:
     terrain_analysis订阅/processed_cloud发布/terrain_map,供nav2使用
 
     icp会先验地图与/cloud_registered(point_lio发布)匹配发布map->odom修正误差
-
-
-
-
-
-
-    
