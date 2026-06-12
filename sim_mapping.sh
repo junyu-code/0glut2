@@ -23,16 +23,16 @@ cmds=(
 	# "
 
 
-	"
-		ros2 launch linefit_ground_segmentation_ros segmentation.launch.py \
-		use_sim_time:=true
-	"
-
-
 	# "
-	# 	ros2 launch terrain_analysis terrain_analysis_launch.py \
+	# 	ros2 launch linefit_ground_segmentation_ros segmentation.launch.py \
 	# 	use_sim_time:=true
 	# "
+
+
+	"
+		ros2 launch terrain_analysis terrain_analysis_launch.py \
+		use_sim_time:=true
+	"
 
 
 	"

@@ -1,6 +1,6 @@
 colcon build --symlink-install
 cmds=(
-
+	
 	"
 		ros2 launch rm_serial rm_serial.launch.py
 	"
@@ -13,36 +13,40 @@ cmds=(
 		use_sim_time:=false
 	"
 
+	"
+		ros2 launch cloud_process cloud_process.launch.py \
+	"
+
 	"	
 		ros2 launch imu_complementary_filter complementary_filter.launch.py \
 		use_sim_time:=false
 	"
 
-	# "
-    # 	ros2 launch fast_lio mapping.launch.py \
-	# 	use_sim_time:=false 
-	# "
+	"
+    	ros2 launch fast_lio mapping_mid360.launch.py  \
+		use_sim_time:=false 
+	"
 
 
-	"
-		ros2 launch point_lio point_lio.launch.py	\
-		use_sim_time:=false
-	"
+	# "
+	# 	ros2 launch point_lio point_lio.launch.py	\
+	# 	use_sim_time:=false
+	# "
 	
 	# "
     # 	ros2 launch point_lio_cxr mapping_mid360.launch.py \
 	# 	use_sim_time:=false rviz:=true
 	# "
 
-	# "
-	# 	ros2 launch terrain_analysis terrain_analysis.launch \
-	# 	use_sim_time:=false
-	# "
+	"
+		ros2 launch terrain_analysis terrain_analysis.launch \
+		use_sim_time:=false
+	"
 
-	# "
-	# 	ros2 launch terrain_analysis_ext terrain_analysis_ext.launch \
-	# 	use_sim_time:=false
-	# "
+	"
+		ros2 launch terrain_analysis_ext terrain_analysis_ext.launch \
+		use_sim_time:=false
+	"
 
 	"
 		ros2 launch linefit_ground_segmentation_ros segmentation.launch.py \

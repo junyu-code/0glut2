@@ -4,6 +4,10 @@ colcon build --symlink-install
 cmds=(
 
 	"
+		ros2 launch rm_serial rm_serial.launch.py
+	"
+
+	"
 		ros2 launch livox_ros_driver2  msg_MID360_launch.py
 	"
 
